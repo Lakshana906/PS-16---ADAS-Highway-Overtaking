@@ -1,0 +1,267 @@
+================================================================================
+                        TECHNICAL PROJECT REPORT
+================================================================================
+
+PROJECT TITLE     : PS 16 - ADAS Highway Overtaking —
+                    Real-Time ADAS for Safe Highway Overtaking
+                    Under Restricted Visibility & Sensor Uncertainty
+PROBLEM STATEMENT : PS 16
+DEVELOPED BY      : Lakshana V
+TECHNOLOGY STACK  : Python, Streamlit, Pandas, Plotly
+DATE              : December 2026
+
+================================================================================
+1. EXECUTIVE SUMMARY
+================================================================================
+
+PS 16 - ADAS Highway Overtaking is a modular, real-time Advanced Driver
+Assistance System (ADAS) software prototype engineered to assist drivers during
+high-risk highway overtaking maneuvers under restricted visibility and sensor
+uncertainty.
+
+High-speed overtaking on two-lane and multi-lane highways is among the most
+accident-prone driving tasks, especially when fog, heavy rain, nighttime low
+light, or lead-vehicle occlusion impairs human depth perception and
+single-sensor camera systems. PS 16 - ADAS Highway Overtaking addresses this
+challenge by combining simulated Camera and Radar telemetry through
+confidence-weighted sensor fusion, explicitly quantifying perception
+uncertainty, and classifying overtaking risk in real time.
+
+In automated multi-scenario benchmarking across five operating conditions
+(Normal, Fog, Rain, Low Light, and Sensor Failure), the prototype achieved:
+  - Total Scenarios Evaluated  : 5
+  - Correct Classifications    : 4 / 5
+  - Classification Accuracy    : 80.0%
+  - High Risk Warning Rate     : 100.0% (zero missed hazards)
+  - Average Processing Latency : 0.048 ms (sub-millisecond real-time performance)
+
+The system also includes an interactive Streamlit web dashboard (app.py) that
+enables live scenario switching, occlusion toggling, and real-time visualization
+of sensor confidence and driver warnings.
+
+================================================================================
+2. PROBLEM STATEMENT & MOTIVATION
+================================================================================
+
+2.1 Real-World Safety Challenge
+-------------------------------
+Overtaking requires accurately estimating the distance, closing speed, and
+arrival time of oncoming vehicles. Under adverse environmental conditions:
+  - Dense fog, heavy rain, and nighttime darkness drastically reduce visual
+    range and human reaction time.
+  - Oncoming vehicles temporarily hidden behind lead trucks (occlusion) create
+    sudden head-on collision hazards.
+  - Camera-only ADAS solutions degrade rapidly in low-visibility environments,
+    increasing the risk of missed detections or unsafe overtaking clearances.
+
+2.2 Project Objectives (PS 16)
+------------------------------
+  1. Simulate realistic highway overtaking telemetry across normal, adverse
+     weather, low-light, occlusion, and sensor-failure conditions.
+  2. Fuse complementary Camera and Radar sensor outputs to maintain reliable
+     oncoming vehicle awareness when optical visibility degrades.
+  3. Model perception uncertainty explicitly so that unreliable sensor readings
+     trigger conservative, safety-first warnings.
+  4. Deliver explainable, sub-millisecond overtaking risk classification and
+     actionable driver recommendations.
+  5. Provide an interactive visual dashboard for live demonstration and testing.
+
+================================================================================
+3. SYSTEM ARCHITECTURE & MODULE BREAKDOWN
+================================================================================
+
+PS 16 - ADAS Highway Overtaking is structured as a decoupled, five-module Python
+pipeline:
+
+  [highway_simulator.py]
+            |
+            v
+    [sensor_fusion.py]
+            |
+            v
+  [uncertainty_model.py]
+            |
+            v
+    [risk_analyzer.py]
+            |
+            +---> [app.py]         (Interactive Streamlit ADAS Dashboard)
+            +---> [evaluation.py]  (Automated Multi-Scenario Benchmark)
+
+Module Descriptions:
+--------------------
+1. highway_simulator.py (simulate_highway)
+   Generates scenario-specific telemetry including oncoming vehicle distance,
+   closing speed, visibility index, individual camera and radar confidence
+   scores, and oncoming vehicle occlusion flags across 5 core scenarios.
+
+2. sensor_fusion.py (sensor_fusion)
+   Combines Camera and Radar readings using confidence-weighted fusion. When
+   optical visibility drops (e.g., fog or low light), radar measurements carry
+   higher effective weight to preserve detection reliability.
+
+3. uncertainty_model.py (calculate_uncertainty)
+   Computes composite perception uncertainty from environmental visibility loss,
+   sensor confidence degradation, and oncoming vehicle occlusion.
+
+4. risk_analyzer.py (analyze_risk)
+   Evaluates fused distance, closing speed, visibility, and uncertainty to
+   classify overtaking risk (LOW, MEDIUM, HIGH), issue a clear recommendation
+   (SAFE TO OVERTAKE vs. OVERTAKING NOT RECOMMENDED), and output granular
+   human-readable warning reasons.
+
+5. app.py (Streamlit Dashboard) & evaluation.py (Benchmark Suite)
+   - app.py provides a browser-based interactive ADAS interface built with
+     Streamlit, Pandas, and Plotly.
+   - evaluation.py runs automated tests across all scenarios and reports
+     accuracy, high-risk warning rate, and average processing latency.
+
+================================================================================
+4. METHODOLOGY
+================================================================================
+
+4.1 Highway Environment & Scenario Simulation
+---------------------------------------------
+Five distinct operating scenarios are modeled to test system resilience:
+  - Normal         : Clear visibility, high camera and radar confidence.
+  - Fog            : Severely degraded optical visibility, low camera
+                     confidence, and default oncoming vehicle occlusion.
+  - Rain           : Moderate optical noise and precipitation-induced radar
+                     attenuation.
+  - Low Light      : Nighttime conditions impairing camera detection while
+                     radar remains largely stable.
+  - Sensor Failure : Simulated hardware/signal fault dropping sensor
+                     reliability to critical levels.
+
+4.2 Camera-Radar Sensor Fusion
+------------------------------
+  - Camera provides rich visual context under clear daylight but degrades
+    sharply in fog, rain, and darkness.
+  - Radar provides weather-resilient range and closing-speed measurements.
+  - Confidence-weighted fusion dynamically balances both modalities so that
+    single-sensor blind spots do not immediately compromise perception, while
+    simultaneous degradation flags an unsafe perception state.
+
+4.3 Uncertainty Modeling
+------------------------
+PS 16 - ADAS Highway Overtaking follows a safety-first principle: high
+uncertainty is treated as a hazard rather than an absence of obstacles.
+Environmental visibility loss, sensor disagreement/failure, and lead-vehicle
+occlusion are combined into a normalized uncertainty score that directly
+tightens overtaking safety margins.
+
+4.4 Risk Analysis & Explainable Warnings
+----------------------------------------
+Instead of outputting an opaque numeric score, risk_analyzer.py produces
+structured, driver-facing alerts.
+
+Verified Live Output from risk_analyzer.py:
+  ===== OVERTAKING RISK ANALYSIS =====
+  Risk: HIGH
+  Recommendation: OVERTAKING NOT RECOMMENDED
+  Warning: Low confidence in oncoming vehicle detection
+  Warning: Restricted visibility
+  Warning: Oncoming vehicle is approaching rapidly
+
+================================================================================
+5. INTERACTIVE ADAS DASHBOARD (app.py)
+================================================================================
+
+The Streamlit dashboard (launched via `python -m streamlit run app.py`) enables
+real-time testing and visual demonstration:
+  - Scenario Selector : Dropdown menu for Normal, Fog, Rain, Low Light, and
+                        Sensor Failure.
+  - Occlusion Toggle  : Checkbox to simulate oncoming vehicle occlusion
+                        (enabled by default for Fog).
+  - Live Execution    : "Run ADAS Simulation" button triggers the full
+                        simulation-to-risk pipeline.
+  - Visual Outputs    : Color-coded risk status, sensor confidence comparisons,
+                        and itemized active driver warnings.
+
+================================================================================
+6. SCENARIO TESTING MATRIX & EVALUATION RESULTS
+================================================================================
+
+6.1 Scenario Testing Matrix
+---------------------------
++----------------+---------------+-----------------------+----------------------------------------------+
+| Scenario       | Expected Risk | System Output         | Primary Warning Triggers                     |
++----------------+---------------+-----------------------+----------------------------------------------+
+| Normal         | LOW (Safe)    | HIGH (False Positive) | Conservative threshold (calibration target)  |
+| Fog            | HIGH (Unsafe) | HIGH (Correct)        | Restricted visibility, low conf., occlusion  |
+| Rain           | HIGH (Unsafe) | HIGH (Correct)        | Reduced visibility, sensor attenuation       |
+| Low Light      | HIGH (Unsafe) | HIGH (Correct)        | Camera degradation, restricted visibility    |
+| Sensor Failure | HIGH (Unsafe) | HIGH (Correct)        | Critical low confidence across sensors       |
++----------------+---------------+-----------------------+----------------------------------------------+
+
+6.2 Automated Benchmark Summary (evaluation.py)
+-----------------------------------------------
+  ===== EVALUATION SUMMARY =====
+  Total Scenarios            : 5
+  Correct Classifications    : 4
+  Classification Accuracy    : 80.0 %
+  High Risk Warning Rate     : 100.0 %
+  Average Processing Latency : 0.048 ms
+
+================================================================================
+7. DIAGNOSTIC INSIGHTS & CALIBRATION PLAN
+================================================================================
+
+Key Findings:
+  1. Zero Missed Hazards (100.0% High-Risk Warning Rate):
+     All four hazardous scenarios (Fog, Rain, Low Light, Sensor Failure) were
+     reliably flagged as HIGH risk.
+  2. Real-Time Performance (0.048 ms Latency):
+     Sub-millisecond execution leaves ample computational headroom for
+     real-time automotive frame rates (30-60 FPS).
+  3. One False Positive in Normal Conditions (80.0% Accuracy):
+     The Normal scenario triggered a HIGH risk warning due to conservative
+     default thresholds or simulated oncoming vehicle parameters.
+
+Recommended Calibration Upgrades:
+  1. Tune Normal Scenario Thresholds:
+     Review default oncoming vehicle distance/speed in highway_simulator.py and
+     risk cutoffs in risk_analyzer.py so clear, unobstructed conditions
+     classify as SAFE (target: 100% classification accuracy).
+  2. Explicit Sensor-Failure Handling:
+     Add dedicated logic to output "SENSOR FAILURE - OVERTAKING NOT RECOMMENDED"
+     when both camera and radar are unavailable, and test camera-only vs.
+     radar-only failure modes separately.
+  3. Expanded Evaluation Metrics:
+     Break down evaluation.py into True Positives (hazards caught), False
+     Positives (false alarms), and False Negatives (missed hazards).
+
+================================================================================
+8. LIMITATIONS & FUTURE ENHANCEMENTS
+================================================================================
+
+Current Limitations:
+  - Uses synthetic/simulated highway telemetry rather than live CAN-bus or
+    real-world camera/radar hardware feeds.
+  - Simplified longitudinal kinematics without multi-lane road curvature.
+  - Rule-based risk thresholds require manual tuning across speed limits.
+
+Future Enhancements:
+  - Live Visual Highway Animation: Render animated ego, lead, and oncoming
+    vehicle trajectories directly inside the Streamlit dashboard.
+  - 3D Simulator Integration: Validate perception and fusion inside CARLA or
+    SUMO driving environments.
+  - LiDAR & V2X Integration: Incorporate 3D point clouds and Vehicle-to-
+    Everything (V2X) blind-spot alerts for occluded oncoming traffic.
+  - Predictive ML Models: Integrate lightweight temporal models (Kalman Filter
+    or LSTM) for oncoming vehicle trajectory forecasting.
+
+================================================================================
+9. CONCLUSION
+================================================================================
+
+PS 16 - ADAS Highway Overtaking demonstrates a complete, modular, and real-time
+ADAS software architecture for safe highway overtaking under restricted
+visibility. By uniting Camera-Radar sensor fusion, explicit uncertainty
+modeling, and explainable risk classification in a sub-millisecond Python
+pipeline (0.048 ms average latency) with an interactive Streamlit dashboard, the
+prototype establishes a strong foundation for intelligent overtaking assistance
+and future simulator/hardware integration.
+
+================================================================================
+                              END OF REPORT
+================================================================================
